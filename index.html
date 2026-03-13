@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attock Food Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&amp;family=DM+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;overflow:hidden}
+.font-display{font-family:'Playfair Display',serif}
+:root{--c-bg:#0f0a0a;--c-surface:#1a1212;--c-text:#faf5f0;--c-primary:#c41e3a;--c-secondary:#8b1528}
+@keyframes headerPulse{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.header-animated{background:linear-gradient(135deg,#7a0f22,#c41e3a,#8b1528,#e63950,#7a0f22);background-size:400% 400%;animation:headerPulse 8s ease infinite}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideInRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes slideOutRight{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes cardGlow{0%,100%{box-shadow:0 0 20px rgba(196,30,58,.2)}50%{box-shadow:0 0 40px rgba(196,30,58,.4)}}
+.anim-fade-up{animation:fadeInUp .6s ease forwards;opacity:0}
+.anim-fade{animation:fadeIn .4s ease forwards}
+.anim-scale{animation:scaleIn .5s ease forwards}
+.anim-float{animation:float 3s ease-in-out infinite}
+.anim-glow{animation:cardGlow 3s ease-in-out infinite}
+.delay-1{animation-delay:.1s}.delay-2{animation-delay:.2s}.delay-3{animation-delay:.3s}.delay-4{animation-delay:.4s}
+.shimmer-bg{background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);background-size:200% 100%;animation:shimmer 2s infinite}
+.sidebar-open{animation:slideInRight .3s ease forwards}
+.sidebar-close{animation:slideOutRight .3s ease forwards}
+.scrollbar-hide::-webkit-scrollbar{display:none}
+.scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+.card-hover{transition:all .3s ease}
+.card-hover:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(196,30,58,.25)}
+.btn-primary{background:linear-gradient(135deg,#c41e3a,#8b1528);transition:all .3s ease}
+.btn-primary:hover{background:linear-gradient(135deg,#e63950,#c41e3a);transform:translateY(-1px)}
+.star-rating .star{cursor:pointer;transition:all .2s ease}
+.star-rating .star:hover,.star-rating .star.active{color:#fbbf24}
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:12px 20px;border-radius:10px;color:#fff;font-size:14px;animation:fadeInUp .3s ease;max-width:320px}
+.toast-success{background:linear-gradient(135deg,#059669,#047857)}
+.toast-error{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+.toast-info{background:linear-gradient(135deg,#c41e3a,#8b1528)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#c41e3a;box-shadow:0 0 0 3px rgba(196,30,58,.2)}
+.map-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;background:#c41e3a;transform:rotate(-45deg);position:absolute;cursor:pointer;transition:all .2s ease;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.map-pin:hover{transform:rotate(-45deg) scale(1.2)}
+.map-pin::after{content:'';width:10px;height:10px;background:#fff;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.tab-active{border-bottom:3px solid #c41e3a;color:#c41e3a;font-weight:600}
+.badge{position:absolute;top:-5px;right:-5px;width:18px;height:18px;background:#c41e3a;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.notification-dot{width:8px;height:8px;background:#c41e3a;border-radius:50%;position:absolute;top:2px;right:2px}
+</style>
+  <script>
+tailwind.config={theme:{extend:{colors:{brand:{50:'#fef2f4',100:'#fde6ea',200:'#f9c0ca',300:'#f6899e',400:'#ef4d6d',500:'#c41e3a',600:'#8b1528',700:'#7a0f22',800:'#5a0b19',900:'#3d0711'}}}}}
+</script>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-[#0f0a0a] text-[#faf5f0]">
+  <div id="app" class="h-full w-full overflow-auto scrollbar-hide"><!-- TOAST CONTAINER -->
+   <div id="toastContainer"></div><!-- ===== AUTH SCREEN ===== -->
+   <div id="authScreen" class="h-full w-full flex items-center justify-center p-4" style="background:radial-gradient(ellipse at top,#1a1212 0%,#0f0a0a 70%)">
+    <div class="w-full max-w-md anim-scale">
+     <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl mb-4 anim-glow" style="background:linear-gradient(135deg,#c41e3a,#8b1528)"><span class="text-3xl">🍽️</span>
+      </div>
+      <h1 id="authTitle" class="font-display text-3xl font-bold mb-2">Attock Food Hub</h1>
+      <p class="text-gray-400 text-sm">Discover the best food in Attock, Pakistan</p>
+     </div>
+     <div class="bg-[#1a1212] rounded-2xl p-6 border border-gray-800/50" style="box-shadow:0 8px 32px rgba(196,30,58,.1)"><!-- Auth Tabs -->
+      <div class="flex mb-6 border-b border-gray-800"><button onclick="switchAuthTab('login')" id="loginTab" class="flex-1 pb-3 text-sm font-semibold tab-active">Login</button> <button onclick="switchAuthTab('signup')" id="signupTab" class="flex-1 pb-3 text-sm font-semibold text-gray-500">Sign Up</button>
+      </div><!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+       <div class="space-y-4">
+        <div><label for="loginEmail" class="block text-xs font-semibold text-gray-400 mb-1.5">Email</label> <input id="loginEmail" type="email" required placeholder="your@email.com" class="w-full px-4 py-3 rounded-xl bg-[#0f0a0a] border border-gray-800 text-white text-sm placeholder-gray-600">
+        </div>
+        <div class="relative"><label for="loginPass" class="block text-xs font-semibold text-gray-400 mb-1.5">Password</label> <input id="loginPass" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-[#0f0a0a] border border-gray-800 text-white text-sm placeholder-gray-600 pr-12"> <button type="button" onclick="togglePassword('loginPass',this)" class="absolute right-3 top-8 text-gray-500 hover:text-gray-300"><i data-lucide="eye" style="width:18px;height:18px"></i></button>
+        </div>
+        <div class="flex items-center justify-between"><label class="flex items-center gap-2 text-xs text-gray-400 cursor-pointer"> <input type="checkbox" id="rememberMe" class="rounded border-gray-700 accent-[#c41e3a]"> Remember me </label> <button type="button" onclick="showForgotPassword()" class="text-xs text-brand-500 hover:text-brand-400">Forgot Password?</button>
+        </div><button type="submit" id="loginBtn" class="w-full py-3 rounded-xl btn-primary text-white font-semibold text-sm">Login</button>
+       </div>
+      </form><!-- Sign Up Form -->
+      <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
+       <div class="space-y-4">
+        <div><label for="signupName" class="block text-xs font-semibold text-gray-400 mb-1.5">Full Name</label> <input id="signupName" type="text" required placeholder="Muhammad Ali" class="w-full px-4 py-3 rounded-xl bg-[#0f0a0a] border border-gray-800 text-white text-sm placeholder-gray-600">
+        </div>
+        <div><label for="signupEmail" class="block text-xs font-semibold text-gray-400 mb-1.5">Email</label> <input id="signupEmail" type="email" required placeholder="your@email.com" class="w-full px-4 py-3 rounded-xl bg-[#0f0a0a] border border-gray-800 text-white text-sm placeholder-gray-600">
+        </div>
+        <div class="relative"><label for="signupPass" class="block text-xs font-semibold text-gray-400 mb-1.5">Password</label> <input id="signupPass" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-4 py-3 rounded-xl bg-[#0f0a0a] border border-gray-800 text-white text-sm placeholder-gray-600 pr-12"> <button type="button" onclick="togglePassword('signupPass',this)" class="absolute right-3 top-8 text-gray-500 hover:text-gray-300"><i data-lucide="eye" style="width:18px;height:18px"></i></button>
+        </div>
+        <div><label for="referralInput" class="block text-xs font-semibold text-gray-400 mb-1.5">Referral Code (optional)</label> <input id="referralInput" type="text" placeholder="Enter referral code" class="w-full px-4 py-3 rounded-xl bg-[#0f0a0a] border border-gray-800 text-white text-sm placeholder-gray-600">
+        </div><button type="submit" id="signupBtn" class="w-full py-3 rounded-xl btn-primary text-white font-semibold text-sm">Create Account</button>
+       </div>
+      </form><!-- Forgot Password -->
+      <form id="forgotForm" class="hidden" onsubmit="handleForgot(event)">
+       <div class="space-y-4"><button type="button" onclick="switchAuthTab('login')" class="flex items-center gap-1 text-xs text-gray-400 hover:text-white mb-2"><i data-lucide="arrow-left" style="width:14px;height:14px"></i> Back to Login</button>
+        <p class="text-sm text-gray-400">Enter your email and we'll send a recovery link.</p>
+        <div><label for="forgotEmail" class="block text-xs font-semibold text-gray-400 mb-1.5">Email</label> <input id="forgotEmail" type="email" required placeholder="your@email.com" class="w-full px-4 py-3 rounded-xl bg-[#0f0a0a] border border-gray-800 text-white text-sm placeholder-gray-600">
+        </div><button type="submit" class="w-full py-3 rounded-xl btn-primary text-white font-semibold text-sm">Send Recovery Link</button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><!-- ===== MAIN APP ===== -->
+   <div id="mainApp" class="hidden h-full w-full flex flex-col"><!-- HEADER -->
+    <header class="header-animated flex-shrink-0 px-4 py-3 flex items-center justify-between relative z-50">
+     <div class="flex items-center gap-3"><button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-white/10 transition"><i data-lucide="menu" style="width:22px;height:22px"></i></button>
+      <h1 id="headerTitle" class="font-display text-lg font-bold cursor-pointer" onclick="navigateTo('home')">Attock Food Hub</h1>
+     </div>
+     <div class="hidden sm:flex flex-1 max-w-md mx-4">
+      <div class="relative w-full"><i data-lucide="search" style="width:16px;height:16px" class="absolute left-3 top-1/2 -translate-y-1/2 text-white/60"></i> <input id="headerSearch" type="text" placeholder="Search food, stalls, restaurants..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm placeholder-white/50 focus:bg-white/15" oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)">
+       <div id="searchResults" class="hidden absolute top-full left-0 right-0 mt-2 bg-[#1a1212] rounded-xl border border-gray-800 max-h-64 overflow-auto scrollbar-hide z-50"></div>
+      </div>
+     </div>
+     <div class="flex items-center gap-2"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-white/10 transition"><i data-lucide="home" style="width:20px;height:20px"></i></button> <button onclick="navigateTo('cart')" class="p-2 rounded-lg hover:bg-white/10 transition relative"><i data-lucide="shopping-cart" style="width:20px;height:20px"></i><span id="cartBadge" class="badge hidden">0</span></button> <button onclick="navigateTo('notifications')" class="p-2 rounded-lg hover:bg-white/10 transition relative"><i data-lucide="bell" style="width:20px;height:20px"></i><span id="notifDot" class="notification-dot"></span></button> <button onclick="navigateTo('settings')" class="p-2 rounded-lg hover:bg-white/10 transition"><i data-lucide="settings" style="width:20px;height:20px"></i></button>
+     </div>
+    </header><!-- Mobile Search -->
+    <div class="sm:hidden px-4 py-2 flex-shrink-0" style="background:#0f0a0a">
+     <div class="relative w-full"><i data-lucide="search" style="width:16px;height:16px" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i> <input type="text" placeholder="Search food, stalls..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#1a1212] border border-gray-800 text-white text-sm placeholder-gray-600" oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="setTimeout(hideSearchResults,200)">
+     </div>
+    </div><!-- SIDEBAR -->
+    <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/60 z-50" onclick="toggleSidebar()"></div>
+    <aside id="sidebar" class="fixed top-0 right-0 h-full w-72 bg-[#1a1212] border-l border-gray-800 z-50 hidden overflow-auto scrollbar-hide">
+     <div class="p-5">
+      <div class="flex items-center justify-between mb-6">
+       <h2 class="font-display text-lg font-bold">Menu</h2><button onclick="toggleSidebar()" class="p-1.5 rounded-lg hover:bg-gray-800 transition"><i data-lucide="x" style="width:20px;height:20px"></i></button>
+      </div>
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-[#0f0a0a] mb-6">
+       <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg" style="background:linear-gradient(135deg,#c41e3a,#8b1528)">
+        <span id="sidebarAvatar">👤</span>
+       </div>
+       <div>
+        <p id="sidebarName" class="text-sm font-semibold">User</p>
+        <p id="sidebarEmail" class="text-xs text-gray-500">email</p>
+       </div>
+      </div>
+      <nav class="space-y-1"><button onclick="navigateTo('home');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="home" style="width:18px;height:18px"></i> Home</button> <button onclick="navigateTo('map');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="map" style="width:18px;height:18px"></i> Full Map View</button> <button onclick="navigateTo('saved');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="bookmark" style="width:18px;height:18px"></i> Saved Places</button> <button onclick="navigateTo('history');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="clock" style="width:18px;height:18px"></i> Browsing History</button> <button onclick="navigateTo('profile');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="user" style="width:18px;height:18px"></i> Profile</button> <button onclick="navigateTo('affiliate');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="share-2" style="width:18px;height:18px"></i> Affiliate Program</button> <button onclick="navigateTo('notifications');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="bell" style="width:18px;height:18px"></i> Notifications</button> <button onclick="navigateTo('settings');toggleSidebar()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-800/50 text-sm transition"><i data-lucide="settings" style="width:18px;height:18px"></i> Settings</button>
+       <div class="border-t border-gray-800 pt-2 mt-2"><button onclick="handleLogout()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-red-900/30 text-red-400 text-sm transition"><i data-lucide="log-out" style="width:18px;height:18px"></i> Logout</button>
+       </div>
+      </nav>
+     </div>
+    </aside><!-- MAIN CONTENT -->
+    <main id="mainContent" class="flex-1 overflow-auto scrollbar-hide"><!-- HOME PAGE -->
+     <div id="homePage" class="p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <div class="text-center mb-8 anim-fade-up">
+       <h2 class="font-display text-2xl sm:text-3xl font-bold mb-2">Welcome to <span class="text-brand-500">Attock Food Hub</span></h2>
+       <p id="heroSubtitle" class="text-gray-400 text-sm sm:text-base">Discover the best street food, restaurants &amp; cafés in Attock, Pakistan</p>
+      </div><!-- Two Main Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8"><button onclick="navigateTo('stalls')" class="card-hover anim-fade-up delay-1 rounded-2xl p-6 text-left border border-gray-800 relative overflow-hidden group" style="background:linear-gradient(135deg,#1a1212 0%,#2a1515 100%)">
+        <div class="absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-50 transition" style="background:#c41e3a"></div>
+        <div class="relative z-10">
+         <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-4 anim-float" style="background:linear-gradient(135deg,#c41e3a,#8b1528)">
+          🥘
+         </div>
+         <h3 class="font-display text-xl font-bold mb-2">Local Street Stalls</h3>
+         <p class="text-gray-400 text-sm mb-4">Explore golgappa, chaat, BBQ, paratha &amp; more street food treasures</p>
+         <div class="flex items-center gap-2 text-brand-500 text-sm font-semibold">
+          Explore Now <i data-lucide="arrow-right" style="width:16px;height:16px"></i>
+         </div>
+        </div></button> <button onclick="navigateTo('restaurants')" class="card-hover anim-fade-up delay-2 rounded-2xl p-6 text-left border border-gray-800 relative overflow-hidden group" style="background:linear-gradient(135deg,#1a1212 0%,#151a2a 100%)">
+        <div class="absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-50 transition" style="background:#c41e3a"></div>
+        <div class="relative z-10">
+         <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-4 anim-float" style="background:linear-gradient(135deg,#e63950,#c41e3a);animation-delay:.5s">
+          🍽️
+         </div>
+         <h3 class="font-display text-xl font-bold mb-2">Restaurants &amp; Cafés</h3>
+         <p class="text-gray-400 text-sm mb-4">Find top-rated restaurants, cafés, fast food &amp; fine dining spots</p>
+         <div class="flex items-center gap-2 text-brand-500 text-sm font-semibold">
+          Discover More <i data-lucide="arrow-right" style="width:16px;height:16px"></i>
+         </div>
+        </div></button>
+      </div><!-- Popular Searches -->
+      <div class="anim-fade-up delay-3 mb-8">
+       <h3 class="font-display text-lg font-semibold mb-3">🔥 Popular Searches</h3>
+       <div class="flex flex-wrap gap-2"><button onclick="searchFor('Golgappa')" class="px-4 py-2 rounded-full bg-[#1a1212] border border-gray-800 text-sm hover:border-brand-500 hover:text-brand-500 transition">🫧 Golgappa Stalls</button> <button onclick="searchFor('BBQ')" class="px-4 py-2 rounded-full bg-[#1a1212] border border-gray-800 text-sm hover:border-brand-500 hover:text-brand-500 transition">🍖 BBQ Restaurants</button> <button onclick="searchFor('Café')" class="px-4 py-2 rounded-full bg-[#1a1212] border border-gray-800 text-sm hover:border-brand-500 hover:text-brand-500 transition">☕ Cafés</button> <button onclick="searchFor('Paratha')" class="px-4 py-2 rounded-full bg-[#1a1212] border border-gray-800 text-sm hover:border-brand-500 hover:text-brand-500 transition">🫓 Paratha</button> <button onclick="searchFor('Biryani')" class="px-4 py-2 rounded-full bg-[#1a1212] border border-gray-800 text-sm hover:border-brand-500 hover:text-brand-500 transition">🍚 Biryani</button> <button onclick="searchFor('Fast Food')" class="px-4 py-2 rounded-full bg-[#1a1212] border border-gray-800 text-sm hover:border-brand-500 hover:text-brand-500 transition">🍟 Fast Food</button>
+       </div>
+      </div><!-- Quick Stats -->
+      <div class="grid grid-cols-3 gap-3 anim-fade-up delay-4">
+       <div class="text-center p-4 rounded-xl bg-[#1a1212] border border-gray-800">
+        <p class="font-display text-2xl font-bold text-brand-500">45+</p>
+        <p class="text-xs text-gray-400 mt-1">Street Stalls</p>
+       </div>
+       <div class="text-center p-4 rounded-xl bg-[#1a1212] border border-gray-800">
+        <p class="font-display text-2xl font-bold text-brand-500">30+</p>
+        <p class="text-xs text-gray-400 mt-1">Restaurants</p>
+       </div>
+       <div class="text-center p-4 rounded-xl bg-[#1a1212] border border-gray-800">
+        <p class="font-display text-2xl font-bold text-brand-500">1K+</p>
+        <p class="text-xs text-gray-400 mt-1">Happy Users</p>
+       </div>
+      </div>
+     </div><!-- STALLS PAGE -->
+     <div id="stallsPage" class="hidden p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <div>
+        <h2 class="font-display text-xl font-bold">Local Street Stalls</h2>
+        <p class="text-gray-500 text-xs">Discover amazing street food in Attock</p>
+       </div>
+      </div>
+      <div id="stallsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+     </div><!-- RESTAURANTS PAGE -->
+     <div id="restaurantsPage" class="hidden p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <div>
+        <h2 class="font-display text-xl font-bold">Restaurants &amp; Cafés</h2>
+        <p class="text-gray-500 text-xs">Top dining spots in Attock</p>
+       </div>
+      </div>
+      <div id="restaurantsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+     </div><!-- DETAIL PAGE -->
+     <div id="detailPage" class="hidden p-4 sm:p-6 max-w-3xl mx-auto w-full">
+      <div id="detailContent"></div>
+     </div><!-- MAP PAGE -->
+     <div id="mapPage" class="hidden p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-4"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">Food Map – Attock</h2>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden border border-gray-800" style="height:400px;background:linear-gradient(135deg,#1a2332,#1a1a2e,#1e2a1e)">
+       <div class="absolute inset-0 opacity-20" style="background-image:repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.03) 40px,rgba(255,255,255,.03) 41px),repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.03) 40px,rgba(255,255,255,.03) 41px)"></div>
+       <div class="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-lg px-3 py-1.5 text-xs font-semibold z-10">
+        📍 Attock, Pakistan <span class="text-gray-400 ml-1">(Demo Map)</span>
+       </div>
+       <div id="mapPins"></div>
+      </div>
+      <div id="mapLegend" class="mt-3 flex flex-wrap gap-3 text-xs text-gray-400"><span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-brand-500 inline-block"></span> Street Stalls</span> <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-orange-500 inline-block"></span> Restaurants</span> <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Cafés</span>
+      </div>
+     </div><!-- SAVED PAGE -->
+     <div id="savedPage" class="hidden p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">Saved Places</h2>
+      </div>
+      <div id="savedList" class="space-y-3"></div>
+      <div id="savedEmpty" class="hidden text-center py-12 text-gray-500">
+       <p class="text-4xl mb-3">📌</p>
+       <p>No saved places yet</p>
+      </div>
+     </div><!-- HISTORY PAGE -->
+     <div id="historyPage" class="hidden p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">Browsing History</h2>
+      </div>
+      <div id="historyList" class="space-y-3"></div>
+      <div id="historyEmpty" class="hidden text-center py-12 text-gray-500">
+       <p class="text-4xl mb-3">🕐</p>
+       <p>No browsing history</p>
+      </div>
+     </div><!-- CART PAGE -->
+     <div id="cartPage" class="hidden p-4 sm:p-6 max-w-3xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">Your Cart</h2>
+      </div>
+      <div id="cartList" class="space-y-3"></div>
+      <div id="cartEmpty" class="hidden text-center py-12 text-gray-500">
+       <p class="text-4xl mb-3">🛒</p>
+       <p>Your cart is empty</p>
+      </div>
+     </div><!-- NOTIFICATIONS PAGE -->
+     <div id="notificationsPage" class="hidden p-4 sm:p-6 max-w-3xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">Notifications</h2>
+      </div>
+      <div class="space-y-3">
+       <div class="p-4 rounded-xl bg-[#1a1212] border border-gray-800 anim-fade-up">
+        <p class="text-sm font-semibold">🎉 Welcome to Attock Food Hub!</p>
+        <p class="text-xs text-gray-500 mt-1">Start exploring amazing food near you</p>
+        <p class="text-xs text-gray-600 mt-2">Just now</p>
+       </div>
+       <div class="p-4 rounded-xl bg-[#1a1212] border border-gray-800 anim-fade-up delay-1">
+        <p class="text-sm font-semibold">🍖 New BBQ Stall Added!</p>
+        <p class="text-xs text-gray-500 mt-1">Khan BBQ Corner near Attock Fort – rated 4.8⭐</p>
+        <p class="text-xs text-gray-600 mt-2">2 hours ago</p>
+       </div>
+       <div class="p-4 rounded-xl bg-[#1a1212] border border-gray-800 anim-fade-up delay-2">
+        <p class="text-sm font-semibold">🏷️ Special Deal!</p>
+        <p class="text-xs text-gray-500 mt-1">50% off at Attock Café House this weekend</p>
+        <p class="text-xs text-gray-600 mt-2">1 day ago</p>
+       </div>
+       <div class="p-4 rounded-xl bg-[#1a1212] border border-gray-800 anim-fade-up delay-3">
+        <p class="text-sm font-semibold">📢 Platform Update</p>
+        <p class="text-xs text-gray-500 mt-1">Affiliate program now live! Earn 5% per referral</p>
+        <p class="text-xs text-gray-600 mt-2">3 days ago</p>
+       </div>
+      </div>
+     </div><!-- PROFILE PAGE -->
+     <div id="profilePage" class="hidden p-4 sm:p-6 max-w-3xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">My Profile</h2>
+      </div>
+      <div class="bg-[#1a1212] rounded-2xl p-6 border border-gray-800 text-center mb-6">
+       <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl mb-3" style="background:linear-gradient(135deg,#c41e3a,#8b1528)">
+        👤
+       </div>
+       <h3 id="profileName" class="font-display text-lg font-bold">User</h3>
+       <p id="profileEmail" class="text-sm text-gray-500">email</p>
+       <p id="profileReferral" class="text-xs text-gray-600 mt-2">Referral Code: —</p>
+      </div>
+      <div class="space-y-3">
+       <div class="p-4 rounded-xl bg-[#1a1212] border border-gray-800 flex justify-between items-center"><span class="text-sm">Saved Places</span><span id="profileSaved" class="text-sm text-brand-500 font-bold">0</span>
+       </div>
+       <div class="p-4 rounded-xl bg-[#1a1212] border border-gray-800 flex justify-between items-center"><span class="text-sm">Reviews Written</span><span id="profileReviews" class="text-sm text-brand-500 font-bold">0</span>
+       </div>
+       <div class="p-4 rounded-xl bg-[#1a1212] border border-gray-800 flex justify-between items-center"><span class="text-sm">Items in Cart</span><span id="profileCart" class="text-sm text-brand-500 font-bold">0</span>
+       </div>
+      </div>
+     </div><!-- AFFILIATE PAGE -->
+     <div id="affiliatePage" class="hidden p-4 sm:p-6 max-w-3xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">Affiliate Program</h2>
+      </div>
+      <div class="bg-[#1a1212] rounded-2xl p-6 border border-gray-800 mb-5 text-center anim-scale">
+       <div class="text-3xl mb-3">
+        💰
+       </div>
+       <h3 class="font-display text-lg font-bold mb-2">Earn 5% Commission</h3>
+       <p class="text-sm text-gray-400 mb-4">Share your referral link and earn for every new signup</p>
+       <div class="bg-[#0f0a0a] rounded-xl p-3 flex items-center gap-2 justify-center"><code id="affiliateCode" class="text-sm text-brand-500 font-mono">—</code> <button onclick="copyReferral()" class="p-1.5 rounded-lg hover:bg-gray-800 transition"><i data-lucide="copy" style="width:16px;height:16px"></i></button>
+       </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-5">
+       <div class="text-center p-4 rounded-xl bg-[#1a1212] border border-gray-800">
+        <p id="affReferrals" class="font-display text-2xl font-bold text-brand-500">0</p>
+        <p class="text-xs text-gray-400 mt-1">Referrals</p>
+       </div>
+       <div class="text-center p-4 rounded-xl bg-[#1a1212] border border-gray-800">
+        <p id="affEarnings" class="font-display text-2xl font-bold text-brand-500">Rs.0</p>
+        <p class="text-xs text-gray-400 mt-1">Earnings</p>
+       </div>
+       <div class="text-center p-4 rounded-xl bg-[#1a1212] border border-gray-800">
+        <p id="affRate" class="font-display text-2xl font-bold text-brand-500">5%</p>
+        <p class="text-xs text-gray-400 mt-1">Commission</p>
+       </div>
+      </div>
+      <p class="text-xs text-gray-600 text-center">Share your code with friends. When they sign up using your code, you earn 5% commission. Track your stats here!</p>
+     </div><!-- SETTINGS PAGE -->
+     <div id="settingsPage" class="hidden p-4 sm:p-6 max-w-3xl mx-auto w-full">
+      <div class="flex items-center gap-3 mb-6"><button onclick="navigateTo('home')" class="p-2 rounded-lg hover:bg-gray-800 transition"><i data-lucide="arrow-left" style="width:20px;height:20px"></i></button>
+       <h2 class="font-display text-xl font-bold">Settings</h2>
+      </div>
+      <div class="space-y-4"><!-- Profile Settings -->
+       <div class="bg-[#1a1212] rounded-2xl p-5 border border-gray-800">
+        <h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="user" style="width:16px;height:16px"></i> Profile</h3>
+        <div class="space-y-3">
+         <div>
+          <label for="settingsName" class="block text-xs text-gray-500 mb-1">Display Name</label><input id="settingsName" type="text" class="w-full px-3 py-2 rounded-lg bg-[#0f0a0a] border border-gray-800 text-sm text-white" onchange="updateUserName(this.value)">
+         </div>
+         <div>
+          <label for="settingsEmail" class="block text-xs text-gray-500 mb-1">Email</label><input id="settingsEmail" type="email" class="w-full px-3 py-2 rounded-lg bg-[#0f0a0a] border border-gray-800 text-sm text-white" disabled>
+         </div>
+        </div>
+       </div><!-- Language Settings -->
+       <div class="bg-[#1a1212] rounded-2xl p-5 border border-gray-800">
+        <h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="globe" style="width:16px;height:16px"></i> Language</h3><select id="langSelect" class="w-full px-3 py-2 rounded-lg bg-[#0f0a0a] border border-gray-800 text-sm text-white" onchange="setLanguage(this.value)"> <option value="en">English</option> <option value="ur">اردو (Urdu)</option> <option value="ps">پښتو (Pashto)</option> <option value="fa">فارسی (Persian)</option> <option value="skr">سرائیکی (Siraiki)</option> </select>
+       </div><!-- Notifications -->
+       <div class="bg-[#1a1212] rounded-2xl p-5 border border-gray-800">
+        <h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="bell" style="width:16px;height:16px"></i> Notifications</h3>
+        <div class="space-y-3"><label class="flex items-center justify-between cursor-pointer"><span class="text-sm">New food stalls</span><input type="checkbox" checked class="accent-[#c41e3a]"></label> <label class="flex items-center justify-between cursor-pointer"><span class="text-sm">Special deals</span><input type="checkbox" checked class="accent-[#c41e3a]"></label> <label class="flex items-center justify-between cursor-pointer"><span class="text-sm">Platform updates</span><input type="checkbox" checked class="accent-[#c41e3a]"></label>
+        </div>
+       </div><!-- Privacy -->
+       <div class="bg-[#1a1212] rounded-2xl p-5 border border-gray-800">
+        <h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="shield" style="width:16px;height:16px"></i> Privacy</h3>
+        <div class="space-y-3"><label class="flex items-center justify-between cursor-pointer"><span class="text-sm">Show profile publicly</span><input type="checkbox" class="accent-[#c41e3a]"></label> <label class="flex items-center justify-between cursor-pointer"><span class="text-sm">Share activity data</span><input type="checkbox" class="accent-[#c41e3a]"></label>
+        </div>
+       </div><!-- Help -->
+       <div class="bg-[#1a1212] rounded-2xl p-5 border border-gray-800">
+        <h3 class="font-semibold text-sm mb-4 flex items-center gap-2"><i data-lucide="help-circle" style="width:16px;height:16px"></i> Help &amp; Support</h3>
+        <div class="space-y-2 text-sm text-gray-400">
+         <p>📧 Contact: Mr.graydotts@gmail.com</p>
+         <p>📋 Terms of Service &amp; Privacy Policy</p>
+         <p>❓ Help Center – FAQ</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </main><!-- FOOTER -->
+    <footer class="flex-shrink-0 px-4 py-3 text-center border-t border-gray-800" style="background:#0f0a0a">
+     <p id="footerOwner" class="text-xs text-gray-600">Owner – Muhammad Shahzad | Email – Mr.graydotts@gmail.com</p>
+     <p class="text-xs text-gray-700 mt-0.5">Attock Food Hub – Food Discovery &amp; Map Directory | Attock, Pakistan</p>
+    </footer>
+   </div>
+  </div>
+  <script>
+// ========== DATA ==========
+const STALLS_DATA = [
+  {id:'s1',name:'Haji Golgappa Center',cat:'stall',cuisine:'Golgappa, Chaat',rating:4.8,reviews:124,price:'Rs.50–150',loc:'Attock City Bazaar',mapX:25,mapY:35,emoji:'🫧',menu:[{n:'Golgappa Plate',p:'Rs.50'},{n:'Dahi Bhalla',p:'Rs.80'},{n:'Fruit Chaat',p:'Rs.100'},{n:'Aloo Tikki',p:'Rs.60'}]},
+  {id:'s2',name:'Khan BBQ Corner',cat:'stall',cuisine:'BBQ, Tikka',rating:4.7,reviews:98,price:'Rs.200–600',loc:'Near Attock Fort',mapX:55,mapY:25,emoji:'🍖',menu:[{n:'Chicken Tikka',p:'Rs.250'},{n:'Seekh Kabab',p:'Rs.200'},{n:'Lamb Chops',p:'Rs.500'},{n:'Reshmi Kabab',p:'Rs.300'}]},
+  {id:'s3',name:'Malik Paratha House',cat:'stall',cuisine:'Paratha, Omelette',rating:4.5,reviews:76,price:'Rs.80–200',loc:'GT Road, Attock',mapX:40,mapY:60,emoji:'🫓',menu:[{n:'Aloo Paratha',p:'Rs.80'},{n:'Keema Paratha',p:'Rs.150'},{n:'Egg Paratha',p:'Rs.100'},{n:'Lassi',p:'Rs.60'}]},
+  {id:'s4',name:'Faisal Samosa Stall',cat:'stall',cuisine:'Samosa, Pakora',rating:4.3,reviews:55,price:'Rs.30–100',loc:'Kamra Road',mapX:70,mapY:45,emoji:'🥟',menu:[{n:'Samosa (2pcs)',p:'Rs.40'},{n:'Pakora Plate',p:'Rs.60'},{n:'Roll Paratha',p:'Rs.100'},{n:'Chai',p:'Rs.30'}]},
+  {id:'s5',name:'Attock Lassi Wala',cat:'stall',cuisine:'Lassi, Doodh',rating:4.9,reviews:201,price:'Rs.50–120',loc:'City Center',mapX:35,mapY:50,emoji:'🥛',menu:[{n:'Sweet Lassi',p:'Rs.60'},{n:'Mango Shake',p:'Rs.100'},{n:'Doodh Jalebi',p:'Rs.120'},{n:'Faluda',p:'Rs.80'}]},
+  {id:'s6',name:'Bilal Chana Chaat',cat:'stall',cuisine:'Chaat, Dahi',rating:4.4,reviews:67,price:'Rs.40–90',loc:'Gondal Market',mapX:15,mapY:70,emoji:'🥗',menu:[{n:'Chana Chaat',p:'Rs.50'},{n:'Papri Chaat',p:'Rs.70'},{n:'Dahi Puri',p:'Rs.60'},{n:'Bhel Puri',p:'Rs.50'}]}
+];
+const RESTAURANTS_DATA = [
+  {id:'r1',name:'Attock Café House',cat:'cafe',cuisine:'Coffee, Burgers, Pasta',rating:4.6,reviews:156,price:'Rs.300–1200',loc:'Main Boulevard',mapX:45,mapY:30,emoji:'☕',menu:[{n:'Cappuccino',p:'Rs.350'},{n:'Classic Burger',p:'Rs.500'},{n:'Pasta Alfredo',p:'Rs.600'},{n:'Brownie',p:'Rs.300'}]},
+  {id:'r2',name:'Royal Darbar Restaurant',cat:'restaurant',cuisine:'Pakistani, Mughlai',rating:4.8,reviews:210,price:'Rs.400–2000',loc:'Fawara Chowk',mapX:60,mapY:55,emoji:'👑',menu:[{n:'Chicken Karahi',p:'Rs.800'},{n:'Mutton Biryani',p:'Rs.600'},{n:'Nihari',p:'Rs.500'},{n:'Naan',p:'Rs.40'}]},
+  {id:'r3',name:'Pizza Planet Attock',cat:'restaurant',cuisine:'Pizza, Fast Food',rating:4.3,reviews:89,price:'Rs.500–1500',loc:'Kamra Road',mapX:75,mapY:40,emoji:'🍕',menu:[{n:'Pepperoni Pizza',p:'Rs.800'},{n:'Chicken Wings',p:'Rs.400'},{n:'Garlic Bread',p:'Rs.250'},{n:'Soft Drink',p:'Rs.100'}]},
+  {id:'r4',name:'Spice Garden',cat:'restaurant',cuisine:'Chinese, Continental',rating:4.5,reviews:132,price:'Rs.350–1800',loc:'Near Bus Stand',mapX:30,mapY:65,emoji:'🌶️',menu:[{n:'Chicken Manchurian',p:'Rs.450'},{n:'Fried Rice',p:'Rs.350'},{n:'Sweet & Sour',p:'Rs.500'},{n:'Hot & Sour Soup',p:'Rs.300'}]},
+  {id:'r5',name:'Chai Shai Lounge',cat:'cafe',cuisine:'Tea, Snacks, Desserts',rating:4.7,reviews:178,price:'Rs.100–500',loc:'University Road',mapX:50,mapY:75,emoji:'🍵',menu:[{n:'Kashmiri Chai',p:'Rs.150'},{n:'Chicken Sandwich',p:'Rs.250'},{n:'Cake Slice',p:'Rs.200'},{n:'Doodh Patti',p:'Rs.80'}]}
+];
+const ALL_PLACES = [...STALLS_DATA,...RESTAURANTS_DATA];
+
+// ========== STATE ==========
+let currentUser = null;
+let userRecords = [];
+let cart = [];
+let sidebarOpen = false;
+let currentPage = 'home';
+
+// ========== TOAST ==========
+function showToast(msg, type='info') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ========== AUTH ==========
+function switchAuthTab(tab) {
+  document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
+  document.getElementById('forgotForm').classList.add('hidden');
+  document.getElementById('loginTab').classList.toggle('tab-active', tab === 'login');
+  document.getElementById('signupTab').classList.toggle('tab-active', tab === 'signup');
+  document.getElementById('loginTab').classList.toggle('text-gray-500', tab !== 'login');
+  document.getElementById('signupTab').classList.toggle('text-gray-500', tab !== 'signup');
+}
+function showForgotPassword() {
+  document.getElementById('loginForm').classList.add('hidden');
+  document.getElementById('signupForm').classList.add('hidden');
+  document.getElementById('forgotForm').classList.remove('hidden');
+}
+function togglePassword(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('Please fill all fields', 'error'); return; }
+  // Simulated login
+  currentUser = { name: email.split('@')[0], email, referralCode: 'AFH-' + Math.random().toString(36).substr(2,6).toUpperCase() };
+  if (document.getElementById('rememberMe').checked) {
+    try { localStorage.setItem('afh_user', JSON.stringify(currentUser)); } catch(e){}
+  }
+  showMainApp();
+  showToast('Welcome back! 🎉', 'success');
+}
+function handleSignup(e) {
+  e.preventDefault();
+  const name = document.getElementById('signupName').value;
+  const email = document.getElementById('signupEmail').value;
+  const pass = document.getElementById('signupPass').value;
+  const ref = document.getElementById('referralInput').value;
+  if (!name || !email || !pass) { showToast('Please fill all fields', 'error'); return; }
+  if (pass.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+  currentUser = { name, email, referralCode: 'AFH-' + Math.random().toString(36).substr(2,6).toUpperCase() };
+  // Save signup record
+  saveAction('signup', '', ref ? ref : '');
+  showMainApp();
+  showToast('Account created! Welcome to Attock Food Hub! 🎉', 'success');
+}
+function handleForgot(e) {
+  e.preventDefault();
+  showToast('Recovery link sent to your email (Demo)', 'success');
+  switchAuthTab('login');
+}
+function handleLogout() {
+  currentUser = null;
+  try { localStorage.removeItem('afh_user'); } catch(e){}
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  showToast('Logged out successfully', 'info');
+}
+function showMainApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  document.getElementById('mainApp').classList.add('anim-fade');
+  updateUserUI();
+  renderStalls();
+  renderRestaurants();
+  renderMapPins();
+  navigateTo('home');
+  lucide.createIcons();
+}
+function updateUserUI() {
+  if (!currentUser) return;
+  document.getElementById('sidebarName').textContent = currentUser.name;
+  document.getElementById('sidebarEmail').textContent = currentUser.email;
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileEmail').textContent = currentUser.email;
+  document.getElementById('profileReferral').textContent = 'Referral Code: ' + currentUser.referralCode;
+  document.getElementById('settingsName').value = currentUser.name;
+  document.getElementById('settingsEmail').value = currentUser.email;
+  document.getElementById('affiliateCode').textContent = currentUser.referralCode;
+}
+function updateUserName(n) {
+  if (currentUser) { currentUser.name = n; updateUserUI(); showToast('Name updated!', 'success'); }
+}
+
+// ========== NAVIGATION ==========
+function navigateTo(page) {
+  currentPage = page;
+  const pages = ['homePage','stallsPage','restaurantsPage','detailPage','mapPage','savedPage','historyPage','cartPage','notificationsPage','profilePage','affiliatePage','settingsPage'];
+  pages.forEach(p => document.getElementById(p).classList.add('hidden'));
+  const target = document.getElementById(page + 'Page');
+  if (target) { target.classList.remove('hidden'); target.classList.add('anim-fade'); }
+  // Refresh dynamic content
+  if (page === 'saved') renderSaved();
+  if (page === 'history') renderHistory();
+  if (page === 'cart') renderCart();
+  if (page === 'profile') renderProfile();
+  if (page === 'affiliate') renderAffiliate();
+  document.getElementById('mainContent').scrollTop = 0;
+  lucide.createIcons();
+}
+
+// ========== SIDEBAR ==========
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  if (sidebarOpen) {
+    sb.classList.remove('hidden','sidebar-close');
+    sb.classList.add('sidebar-open');
+    ov.classList.remove('hidden');
+  } else {
+    sb.classList.add('sidebar-close');
+    ov.classList.add('hidden');
+    setTimeout(() => sb.classList.add('hidden'), 300);
+  }
+  lucide.createIcons();
+}
+
+// ========== SEARCH ==========
+function handleSearch(q) {
+  if (!q.trim()) { hideSearchResults(); return; }
+  const results = ALL_PLACES.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || p.cuisine.toLowerCase().includes(q.toLowerCase()));
+  const container = document.getElementById('searchResults');
+  if (results.length === 0) {
+    container.innerHTML = '<div class="p-4 text-center text-sm text-gray-500">No results found</div>';
+  } else {
+    container.innerHTML = results.map(p => `<button onclick="openDetail('${p.id}')" class="w-full flex items-center gap-3 p-3 hover:bg-gray-800/50 transition text-left"><span class="text-xl">${p.emoji}</span><div><p class="text-sm font-semibold">${p.name}</p><p class="text-xs text-gray-500">${p.cuisine}</p></div><span class="ml-auto text-xs text-yellow-500">⭐${p.rating}</span></button>`).join('');
+  }
+  container.classList.remove('hidden');
+}
+function showSearchResults() { /* handled by handleSearch */ }
+function hideSearchResults() { document.getElementById('searchResults').classList.add('hidden'); }
+function searchFor(q) {
+  document.getElementById('headerSearch').value = q;
+  handleSearch(q);
+}
+
+// ========== RENDER LISTINGS ==========
+function createPlaceCard(p) {
+  const saved = userRecords.some(r => r.stall_id === p.id && r.action === 'save');
+  return `<div class="card-hover rounded-2xl bg-[#1a1212] border border-gray-800 overflow-hidden cursor-pointer" onclick="openDetail('${p.id}')">
+    <div class="h-32 flex items-center justify-center text-5xl" style="background:linear-gradient(135deg,${p.cat==='stall'?'#2a1515,#1a1212':'#151a2a,#1a1212'})">${p.emoji}</div>
+    <div class="p-4">
+      <div class="flex items-start justify-between mb-1">
+        <h3 class="font-display text-sm font-bold leading-tight">${p.name}</h3>
+        <button onclick="event.stopPropagation();toggleSave('${p.id}')" class="p-1 rounded-lg hover:bg-gray-800 transition ${saved?'text-brand-500':'text-gray-600'}"><i data-lucide="bookmark" style="width:16px;height:16px"></i></button>
+      </div>
+      <p class="text-xs text-gray-500 mb-2">${p.cuisine}</p>
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-yellow-500 font-semibold">⭐ ${p.rating} <span class="text-gray-600">(${p.reviews})</span></span>
+        <span class="text-xs text-gray-400">${p.price}</span>
+      </div>
+      <p class="text-xs text-gray-600 mt-2 flex items-center gap-1"><i data-lucide="map-pin" style="width:12px;height:12px"></i> ${p.loc}</p>
+    </div>
+  </div>`;
+}
+function renderStalls() {
+  document.getElementById('stallsList').innerHTML = STALLS_DATA.map(createPlaceCard).join('');
+  lucide.createIcons();
+}
+function renderRestaurants() {
+  document.getElementById('restaurantsList').innerHTML = RESTAURANTS_DATA.map(createPlaceCard).join('');
+  lucide.createIcons();
+}
+
+// ========== DETAIL PAGE ==========
+function openDetail(id) {
+  const p = ALL_PLACES.find(x => x.id === id);
+  if (!p) return;
+  // Track view
+  saveAction('view', id);
+  const saved = userRecords.some(r => r.stall_id === id && r.action === 'save');
+  const reviews = userRecords.filter(r => r.stall_id === id && r.action === 'review');
+  document.getElementById('detailContent').innerHTML = `
+    <div class="anim-fade-up">
+      <button onclick="navigateTo('${p.cat==='stall'?'stalls':'restaurants'}')" class="flex items-center gap-1 text-sm text-gray-400 hover:text-white mb-4 transition"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Back</button>
+      <div class="h-44 rounded-2xl flex items-center justify-center text-6xl mb-5" style="background:linear-gradient(135deg,${p.cat==='stall'?'#2a1515,#1a1212':'#151a2a,#1a1212'})">${p.emoji}</div>
+      <div class="flex items-start justify-between mb-2">
+        <h2 class="font-display text-xl font-bold">${p.name}</h2>
+        <button onclick="toggleSave('${p.id}')" class="p-2 rounded-lg hover:bg-gray-800 transition ${saved?'text-brand-500':'text-gray-500'}"><i data-lucide="bookmark" style="width:20px;height:20px"></i></button>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-semibold" style="background:rgba(196,30,58,.15);color:#e63950">${p.cat==='stall'?'🥘 Street Stall':p.cat==='cafe'?'☕ Café':'🍽️ Restaurant'}</span>
+        <span class="px-3 py-1 rounded-full text-xs bg-yellow-900/30 text-yellow-500 font-semibold">⭐ ${p.rating} (${p.reviews} reviews)</span>
+        <span class="px-3 py-1 rounded-full text-xs bg-gray-800 text-gray-400">${p.price}</span>
+      </div>
+      <p class="text-sm text-gray-400 flex items-center gap-1 mb-6"><i data-lucide="map-pin" style="width:14px;height:14px"></i> ${p.loc}</p>
+      <!-- Menu -->
+      <div class="mb-6">
+        <h3 class="font-display text-lg font-semibold mb-3">📋 Menu</h3>
+        <div class="space-y-2">
+          ${p.menu.map(m => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#0f0a0a] border border-gray-800">
+            <span class="text-sm">${m.n}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-brand-500">${m.p}</span>
+              <button onclick="event.stopPropagation();addToCart('${p.id}','${m.n}','${m.p}')" class="p-1.5 rounded-lg hover:bg-gray-800 transition text-gray-400 hover:text-brand-500"><i data-lucide="plus-circle" style="width:16px;height:16px"></i></button>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <!-- Add Review -->
+      <div class="mb-6">
+        <h3 class="font-display text-lg font-semibold mb-3">✍️ Write a Review</h3>
+        <div class="bg-[#0f0a0a] rounded-xl p-4 border border-gray-800">
+          <div class="star-rating flex gap-1 mb-3" id="starRating-${p.id}">
+            ${[1,2,3,4,5].map(i => `<button class="star text-gray-600 text-xl" onclick="setStarRating('${p.id}',${i})">★</button>`).join('')}
+          </div>
+          <textarea id="reviewText-${p.id}" rows="2" placeholder="Share your experience..." class="w-full px-3 py-2 rounded-lg bg-[#1a1212] border border-gray-800 text-sm text-white placeholder-gray-600 mb-3 resize-none"></textarea>
+          <button onclick="submitReview('${p.id}')" class="px-4 py-2 rounded-lg btn-primary text-white text-sm font-semibold">Submit Review</button>
+        </div>
+      </div>
+      <!-- Reviews List -->
+      <div>
+        <h3 class="font-display text-lg font-semibold mb-3">💬 Reviews (${reviews.length})</h3>
+        <div class="space-y-2" id="reviewsList-${p.id}">
+          ${reviews.length === 0 ? '<p class="text-sm text-gray-600">No reviews yet. Be the first!</p>' : reviews.map(r => `<div class="p-3 rounded-xl bg-[#0f0a0a] border border-gray-800"><div class="flex items-center gap-2 mb-1"><span class="text-yellow-500 text-sm">${'★'.repeat(r.rating||5)}</span><span class="text-xs text-gray-600">${r.user_email||'User'}</span></div><p class="text-sm text-gray-300">${r.review||''}</p></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  navigateTo('detail');
+}
+let currentStarRating = {};
+function setStarRating(id, n) {
+  currentStarRating[id] = n;
+  const container = document.getElementById('starRating-'+id);
+  if (container) {
+    container.querySelectorAll('.star').forEach((s,i) => {
+      s.classList.toggle('active', i < n);
+      s.classList.toggle('text-yellow-400', i < n);
+      s.classList.toggle('text-gray-600', i >= n);
+    });
+  }
+}
+async function submitReview(id) {
+  const text = document.getElementById('reviewText-'+id)?.value;
+  const rating = currentStarRating[id] || 5;
+  if (!text?.trim()) { showToast('Please write something', 'error'); return; }
+  await saveAction('review', id, '', rating, text);
+  showToast('Review submitted! ⭐', 'success');
+  openDetail(id); // refresh
+}
+
+// ========== CART ==========
+function addToCart(placeId, itemName, price) {
+  cart.push({ placeId, itemName, price, id: Date.now() });
+  updateCartBadge();
+  showToast(`${itemName} added to cart! 🛒`, 'success');
+}
+function removeFromCart(cartId) {
+  cart = cart.filter(c => c.id !== cartId);
+  updateCartBadge();
+  renderCart();
+}
+function updateCartBadge() {
+  const badge = document.getElementById('cartBadge');
+  if (cart.length > 0) { badge.classList.remove('hidden'); badge.textContent = cart.length; }
+  else badge.classList.add('hidden');
+}
+function renderCart() {
+  const list = document.getElementById('cartList');
+  const empty = document.getElementById('cartEmpty');
+  if (cart.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = cart.map(c => {
+    const place = ALL_PLACES.find(p => p.id === c.placeId);
+    return `<div class="flex items-center justify-between p-4 rounded-xl bg-[#1a1212] border border-gray-800">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">${place?.emoji||'🍽️'}</span>
+        <div><p class="text-sm font-semibold">${c.itemName}</p><p class="text-xs text-gray-500">${place?.name||''}</p></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold text-brand-500">${c.price}</span>
+        <button onclick="removeFromCart(${c.id})" class="p-1.5 rounded-lg hover:bg-red-900/30 text-red-400 transition"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+// ========== MAP ==========
+function renderMapPins() {
+  const container = document.getElementById('mapPins');
+  container.innerHTML = ALL_PLACES.map(p => {
+    const color = p.cat === 'stall' ? '#c41e3a' : p.cat === 'cafe' ? '#f59e0b' : '#f97316';
+    return `<div class="map-pin" style="left:${p.mapX}%;top:${p.mapY}%;background:${color}" onclick="openDetail('${p.id}')" title="${p.name}"></div>`;
+  }).join('');
+}
+
+// ========== SAVED / HISTORY ==========
+async function toggleSave(id) {
+  const existing = userRecords.find(r => r.stall_id === id && r.action === 'save');
+  if (existing) {
+    const result = await window.dataSdk.delete(existing);
+    if (result.isOk) showToast('Removed from saved', 'info');
+    else showToast('Error removing', 'error');
+  } else {
+    await saveAction('save', id);
+    showToast('Saved! 📌', 'success');
+  }
+}
+function renderSaved() {
+  const saves = userRecords.filter(r => r.action === 'save');
+  const list = document.getElementById('savedList');
+  const empty = document.getElementById('savedEmpty');
+  if (saves.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = saves.map(s => {
+    const p = ALL_PLACES.find(x => x.id === s.stall_id);
+    if (!p) return '';
+    return `<button onclick="openDetail('${p.id}')" class="w-full flex items-center gap-3 p-4 rounded-xl bg-[#1a1212] border border-gray-800 hover:border-brand-500/30 transition text-left">
+      <span class="text-2xl">${p.emoji}</span>
+      <div class="flex-1"><p class="text-sm font-semibold">${p.name}</p><p class="text-xs text-gray-500">${p.loc}</p></div>
+      <span class="text-xs text-yellow-500">⭐${p.rating}</span>
+    </button>`;
+  }).join('');
+}
+function renderHistory() {
+  const views = userRecords.filter(r => r.action === 'view');
+  const unique = [];
+  const seen = new Set();
+  views.reverse().forEach(v => { if (!seen.has(v.stall_id)) { seen.add(v.stall_id); unique.push(v); } });
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  if (unique.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = unique.slice(0,20).map(h => {
+    const p = ALL_PLACES.find(x => x.id === h.stall_id);
+    if (!p) return '';
+    return `<button onclick="openDetail('${p.id}')" class="w-full flex items-center gap-3 p-4 rounded-xl bg-[#1a1212] border border-gray-800 hover:border-brand-500/30 transition text-left">
+      <span class="text-2xl">${p.emoji}</span>
+      <div class="flex-1"><p class="text-sm font-semibold">${p.name}</p><p class="text-xs text-gray-500">${p.cuisine}</p></div>
+      <span class="text-xs text-gray-600">${new Date(h.timestamp).toLocaleDateString()}</span>
+    </button>`;
+  }).join('');
+}
+function renderProfile() {
+  document.getElementById('profileSaved').textContent = userRecords.filter(r => r.action === 'save').length;
+  document.getElementById('profileReviews').textContent = userRecords.filter(r => r.action === 'review').length;
+  document.getElementById('profileCart').textContent = cart.length;
+}
+function renderAffiliate() {
+  const refs = userRecords.filter(r => r.action === 'signup' && r.referred_by === currentUser?.referralCode);
+  document.getElementById('affReferrals').textContent = refs.length;
+  document.getElementById('affEarnings').textContent = 'Rs.' + (refs.length * 50);
+}
+function copyReferral() {
+  if (currentUser?.referralCode) {
+    try { navigator.clipboard.writeText(currentUser.referralCode); } catch(e){}
+    showToast('Referral code copied! 📋', 'success');
+  }
+}
+function setLanguage(lang) {
+  const names = {en:'English',ur:'Urdu',ps:'Pashto',fa:'Persian',skr:'Siraiki'};
+  showToast(`Language set to ${names[lang]} (Demo)`, 'info');
+}
+
+// ========== DATA SDK ==========
+async function saveAction(action, stallId, referredBy, rating, review) {
+  if (userRecords.length >= 999) { showToast('Storage limit reached', 'error'); return; }
+  const record = {
+    type: action,
+    user_email: currentUser?.email || '',
+    user_name: currentUser?.name || '',
+    stall_id: stallId || '',
+    action: action,
+    rating: rating || 0,
+    review: review || '',
+    timestamp: new Date().toISOString(),
+    referral_code: currentUser?.referralCode || '',
+    referred_by: referredBy || '',
+    category: ALL_PLACES.find(p => p.id === stallId)?.cat || ''
+  };
+  const result = await window.dataSdk.create(record);
+  if (!result.isOk) showToast('Failed to save data', 'error');
+}
+
+const dataHandler = {
+  onDataChanged(data) {
+    userRecords = data;
+    // Refresh current page if relevant
+    if (currentPage === 'saved') renderSaved();
+    if (currentPage === 'history') renderHistory();
+    if (currentPage === 'stalls') renderStalls();
+    if (currentPage === 'restaurants') renderRestaurants();
+    if (currentPage === 'profile') renderProfile();
+    if (currentPage === 'affiliate') renderAffiliate();
+  }
+};
+
+// ========== ELEMENT SDK ==========
+const defaultConfig = {
+  background_color: '#0f0a0a',
+  surface_color: '#1a1212',
+  text_color: '#faf5f0',
+  primary_color: '#c41e3a',
+  secondary_color: '#8b1528',
+  font_family: 'DM Sans',
+  font_size: 14,
+  platform_title: 'Attock Food Hub',
+  hero_subtitle: 'Discover the best street food, restaurants & cafés in Attock, Pakistan',
+  footer_owner: 'Owner – Muhammad Shahzad | Email – Mr.graydotts@gmail.com'
+};
+
+function applyConfig(config) {
+  const bg = config.background_color || defaultConfig.background_color;
+  const surf = config.surface_color || defaultConfig.surface_color;
+  const txt = config.text_color || defaultConfig.text_color;
+  const primary = config.primary_color || defaultConfig.primary_color;
+  const secondary = config.secondary_color || defaultConfig.secondary_color;
+  const font = config.font_family || defaultConfig.font_family;
+  const fontSize = config.font_size || defaultConfig.font_size;
+  const title = config.platform_title || defaultConfig.platform_title;
+  const subtitle = config.hero_subtitle || defaultConfig.hero_subtitle;
+  const footer = config.footer_owner || defaultConfig.footer_owner;
+
+  document.body.style.background = bg;
+  document.body.style.color = txt;
+  document.body.style.fontFamily = `${font}, DM Sans, sans-serif`;
+  document.body.style.fontSize = fontSize + 'px';
+
+  const headerTitle = document.getElementById('headerTitle');
+  if (headerTitle) headerTitle.textContent = title;
+  const authTitle = document.getElementById('authTitle');
+  if (authTitle) { authTitle.textContent = title; authTitle.style.fontFamily = `${font}, Playfair Display, serif`; }
+  const heroSub = document.getElementById('heroSubtitle');
+  if (heroSub) heroSub.textContent = subtitle;
+  const footerOwner = document.getElementById('footerOwner');
+  if (footerOwner) footerOwner.textContent = footer;
+
+  // Apply colors to CSS vars style
+  document.documentElement.style.setProperty('--c-bg', bg);
+  document.documentElement.style.setProperty('--c-surface', surf);
+  document.documentElement.style.setProperty('--c-text', txt);
+  document.documentElement.style.setProperty('--c-primary', primary);
+  document.documentElement.style.setProperty('--c-secondary', secondary);
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => { applyConfig(config); },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+      { get: () => config.secondary_color || defaultConfig.secondary_color, set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); } }
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['platform_title', config.platform_title || defaultConfig.platform_title],
+    ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+    ['footer_owner', config.footer_owner || defaultConfig.footer_owner]
+  ])
+});
+
+// ========== INIT ==========
+(async function init() {
+  const initResult = await window.dataSdk.init(dataHandler);
+  if (!initResult.isOk) console.error('Data SDK init failed');
+
+  // Check for remembered user
+  try {
+    const saved = localStorage.getItem('afh_user');
+    if (saved) { currentUser = JSON.parse(saved); showMainApp(); return; }
+  } catch(e){}
+
+  lucide.createIcons();
+})();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dbe440532a32704',t:'MTc3MzQzODc0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
